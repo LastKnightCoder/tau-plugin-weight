@@ -5,7 +5,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PluginContext, PluginPageHandle, PluginSettingsHandle } from "@tau/plugins";
-import { createAI, type WeightAI } from "./ai";
+import { createAI, isAIAvailable, type WeightAI } from "./ai";
 import { createWeightData, type WeightData } from "./data/store";
 import { createEstimateQueue, type EstimateQueue } from "./data/estimates";
 import { addDays } from "./data/model";
@@ -44,7 +44,7 @@ export function createRuntime(context: PluginContext): WeightRuntime {
   });
   estimates.subscribe(() => void queryClient.invalidateQueries({ queryKey: WEIGHT_KEY }));
   // 启用后补跑上次没算完的（应用被系统结束、离线时记下的）
-  void estimates.resume().catch(() => undefined);
+  if (isAIAvailable(context.ai)) void estimates.resume().catch(() => undefined);
   return { context, data, ai, estimates, queryClient, pages: {} };
 }
 

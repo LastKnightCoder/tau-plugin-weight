@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { Sparkles, X } from "lucide-react";
 import { cn, toast } from "@tau/ui";
-import { aiErrorKey } from "../../ai";
+import { aiErrorKey, isAIAvailable } from "../../ai";
 import { dateKey, timeKey } from "../../data/model";
 import { splitSpeech, type OrganizedItem } from "../../data/parse";
 import { useRuntime } from "../../runtime";
@@ -36,12 +36,18 @@ export function VoiceSheet({ request, onClose }: { request: VoiceRequest | null;
   const [editing, setEditing] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const aiAvailable = isAIAvailable(runtime.context.ai);
   useEffect(() => {
     if (!request) return;
     // 先给出本地拆句，AI 结果回来后替换
-    setItems(splitSpeech(request.text));
-    setPhase({ state: "organizing" });
+    const localItems = splitSpeech(request.text);
+    setItems(aiAvailable ? localItems : localItems.map(item => ({ ...item, kcal: item.kcal ?? 0 })));
     setEditing(null);
+    if (!aiAvailable) {
+      setPhase({ state: "ready", advice: "" });
+      return;
+    }
+    setPhase({ state: "organizing" });
     const controller = new AbortController();
     runtime.ai
       .organize(
@@ -153,18 +159,22 @@ export function VoiceSheet({ request, onClose }: { request: VoiceRequest | null;
           </li>
         ))}
       </ul>
-      {phase.state !== "fallback" ? (
-        <div
-          className={cn(
-            "wt:my-3 wt:flex wt:gap-2 wt:rounded-[14px] wt:px-3 wt:py-2.5 wt:text-[12.5px] wt:leading-[1.7]",
-            organizing ? "wt:bg-hover wt:text-ink-3" : "wt:bg-accent-soft wt:text-ink-1"
-          )}
-        >
-          <Sparkles className="wt:text-accent-text wt:mt-[3px] wt:size-3.5 wt:shrink-0" />
-          <span>{organizing ? t("vs.advicePending") : phase.advice || t("vs.adviceFallback")}</span>
-        </div>
+      {aiAvailable ? (
+        phase.state !== "fallback" ? (
+          <div
+            className={cn(
+              "wt:my-3 wt:flex wt:gap-2 wt:rounded-[14px] wt:px-3 wt:py-2.5 wt:text-[12.5px] wt:leading-[1.7]",
+              organizing ? "wt:bg-hover wt:text-ink-3" : "wt:bg-accent-soft wt:text-ink-1"
+            )}
+          >
+            <Sparkles className="wt:text-accent-text wt:mt-[3px] wt:size-3.5 wt:shrink-0" />
+            <span>{organizing ? t("vs.advicePending") : phase.advice || t("vs.adviceFallback")}</span>
+          </div>
+        ) : (
+          <p className="wt:text-ink-3 wt:my-3 wt:text-[12px]">{t("vs.fallbackReason", { message: t(phase.key) })}</p>
+        )
       ) : (
-        <p className="wt:text-ink-3 wt:my-3 wt:text-[12px]">{t("vs.fallbackReason", { message: t(phase.key) })}</p>
+        <div className="wt:h-3" />
       )}
       {organizing ? (
         <PrimaryButton ghost disabled={!items.length || saving} onClick={() => void save()}>

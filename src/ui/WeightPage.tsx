@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n, type PluginPageProps } from "@tau/plugins";
 import { FadeScroll, Loading, Segmented } from "@tau/ui";
+import { isAIAvailable } from "../ai";
 import { addDays, dateKey, type WeighSlot } from "../data/model";
 import { useRuntime } from "../runtime";
 import { messages } from "../i18n";
@@ -24,7 +25,7 @@ const LEDGER_DAYS = 90;
 const EXAMPLES = ["奶茶一杯", "午饭牛肉面", "散步 30 分钟"];
 
 export function WeightPage({ params }: PluginPageProps) {
-  const { pages } = useRuntime();
+  const { pages, context } = useRuntime();
   const { t, locale } = useI18n(messages);
   const { today, time } = useNow();
   const query = useLedger(LEDGER_DAYS, today);
@@ -169,11 +170,13 @@ export function WeightPage({ params }: PluginPageProps) {
                   onWeigh={() => openWeigh("am", selectedDate)}
                   onRetry={() => void selectedDayQuery.refetch()}
                 />
-                <AIPanel
-                  className="wt:flex-1"
-                  stamp={stamp}
-                  input={{ now: time, profile, overview: o, days: ledger.days, todayEntries }}
-                />
+                {isAIAvailable(context.ai) && (
+                  <AIPanel
+                    className="wt:flex-1"
+                    stamp={stamp}
+                    input={{ now: time, profile, overview: o, days: ledger.days, todayEntries }}
+                  />
+                )}
               </div>
             </div>
             <div className="wt:mt-3.5 wt:grid wt:grid-cols-1 wt:gap-3.5 wt:@[760px]:grid-cols-2">

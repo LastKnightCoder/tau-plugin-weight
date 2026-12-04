@@ -3,18 +3,20 @@
  */
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "@tau/ui";
+import { isAIAvailable } from "../../ai";
 import type { Entry, EntryInput } from "../../data/model";
 import type { Translate } from "../../i18n";
 import { WEIGHT_KEY, type WeightRuntime } from "../../runtime";
 
 export async function addEntries(
-  runtime: Pick<WeightRuntime, "data" | "estimates">,
+  runtime: Pick<WeightRuntime, "data" | "estimates"> & { context?: WeightRuntime["context"] },
   client: QueryClient,
   inputs: readonly (Omit<EntryInput, "estimate" | "kcal"> & { kcal: number | null })[]
 ): Promise<Entry[]> {
+  const aiAvailable = runtime.context ? isAIAvailable(runtime.context.ai) : true;
   const saved: Entry[] = [];
   for (const input of inputs) {
-    const ready = input.kcal != null;
+    const ready = input.kcal != null || !aiAvailable;
     const entry = await runtime.data.addEntry({
       ...input,
       kcal: input.kcal ?? 0,

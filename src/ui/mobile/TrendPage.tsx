@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { useI18n } from "@tau/plugins";
 import { RefreshCw, Sparkles } from "lucide-react";
 import { cn } from "@tau/ui";
-import { aiErrorKey, needsSetup, type AIScope, type AnalysisInput } from "../../ai";
+import { aiErrorKey, isAIAvailable, needsSetup, type AIScope, type AnalysisInput } from "../../ai";
 import { addDays, type WeighSlot } from "../../data/model";
 import { compareGroups, type DaySummary, type GroupStat, type Ledger } from "../../data/stats";
 import { useRuntime } from "../../runtime";
@@ -39,6 +39,7 @@ export function TrendView({
   /** 补记或修改某天的体重 */
   onWeigh(date: string, slot: WeighSlot): void;
 }) {
+  const { context } = useRuntime();
   const { t } = useI18n(messages);
   const [range, setRange] = useState<Range>(30);
   const days = useMemo(() => ledger.days.filter(d => d.date > addDays(today, -range)), [ledger, range, today]);
@@ -93,7 +94,7 @@ export function TrendView({
       </MCard>
       <HabitCard ledger={ledger} today={today} moveGoal={moveGoal} budgetKnown={budgetKnown} onWeigh={onWeigh} />
       <GroupCard groups={compareGroups(ledger.days)} />
-      <AICard input={aiInput} stamp={stamp} />
+      {isAIAvailable(context.ai) && <AICard input={aiInput} stamp={stamp} />}
     </div>
   );
 }
