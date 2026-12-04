@@ -1,8 +1,24 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { classify, fromMemory, parseEstimate } from "../data/parse";
 import { parseProfile } from "../data/model";
-import { createWeightData, registerCollections, WEIGH } from "../data/store";
+import { createWeightData, registerCollections, WEIGH, migrateWeightValue } from "../data/store";
 import { createMemoryStore } from "./memory-store";
+
+it("旧体重与饮食迁移保留未知字段，不能识别的版本保持待处理", () => {
+  const input = {
+    id: "old",
+    raw: '{"date":"2026-12-01","kg":77.3,"unknown":{"keep":true}}',
+    version: 0,
+    revision: "original",
+  };
+  expect(migrateWeightValue(input).value).toEqual({
+    date: "2026-12-01",
+    kg: 77.3,
+    unknown: { keep: true },
+  });
+  expect(() => migrateWeightValue({ ...input, version: 2 })).toThrow();
+  expect(() => migrateWeightValue({ ...input, raw: '{"unknown":9007199254740993}' })).toThrow();
+});
 
 describe("读写层", () => {
   let store: ReturnType<typeof createMemoryStore>;

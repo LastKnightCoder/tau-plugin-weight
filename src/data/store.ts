@@ -2,7 +2,7 @@
  * 读写层：体重与流水存进插件记录（按日期索引、按窗口分页读取），身体数据与常吃食物存进私有存储。
  * 同一天同一时段只保留一条体重：重复称重覆盖旧值。
  */
-import type { JsonValue, PluginContext, PluginRecord } from "@tau/plugins";
+import type { JsonValue, PluginContext, PluginRecord, PluginStoredValue } from "@tau/plugins";
 import {
   foodKey,
   parseEntry,
@@ -27,11 +27,24 @@ const PAGE = 200;
 /** 测试用内存实现与宿主共用的最小接口 */
 export type WeightStore = Pick<PluginContext, "records" | "storage">;
 
+export function migrateWeightValue(input: PluginStoredValue) {
+  if (input.version !== 0) throw new Error("未知的体重资料版本，原值保留");
+  const value: unknown = JSON.parse(input.raw, (_key, item) => {
+    if (typeof item === "number" && Number.isInteger(item) && !Number.isSafeInteger(item))
+      throw new Error("体重旧资料含超出精度的整数，原值保留");
+    return item;
+  });
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("体重旧资料不是对象，原值保留");
+  return { value: value as Record<string, JsonValue> };
+}
+
 export function registerCollections(context: Pick<PluginContext, "records">) {
-  context.records.registerCollection({ name: WEIGH, indexes: { date: "string", slot: "string" } });
+  context.records.registerCollection({ name: WEIGH, indexes: { date: "string", slot: "string" }, storage: { version: 1, migrate: migrateWeightValue } });
   context.records.registerCollection({
     name: ENTRY,
     indexes: { date: "string", estimate: "string" },
+    storage: { version: 1, migrate: migrateWeightValue },
   });
 }
 
