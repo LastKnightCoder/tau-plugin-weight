@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { ArrowUp, History, Mic, Sparkles } from "lucide-react";
 import { cn, toast } from "@tau/ui";
+import { isAIAvailable } from "../../ai";
 import { classify, fromMemory } from "../../data/parse";
 import { dateKey, foodKey, timeKey } from "../../data/model";
 import { useRuntime } from "../../runtime";
@@ -43,6 +44,7 @@ export function LogBar({
   chips?: boolean;
 }) {
   const runtime = useRuntime();
+  const aiAvailable = isAIAvailable(runtime.context.ai);
   const { t } = useI18n(messages);
   const client = useQueryClient();
   const foods = useFoods();
@@ -93,7 +95,7 @@ export function LogBar({
         await runtime.data.rememberFood(label, presetKcal);
       setText("");
       inputRef.current?.blur();
-      if (presetKcal == null) toast.info(t("mlb.savedPending", { text: entry.text }));
+      if (presetKcal == null && aiAvailable) toast.info(t("mlb.savedPending", { text: entry.text }));
       else if (after != null)
         toast.success(after < 0 ? t("mlb.savedOver", { kcal: -after }) : t("mlb.savedLeft", { kcal: after }), {
           action: {
@@ -131,13 +133,15 @@ export function LogBar({
                     <History className="wt:size-[11px]" />
                     {memoryKcal != null ? t("mlb.memoryHit", { kcal: memoryKcal }) : t("mlb.manualKcal")}
                   </>
-                ) : (
+                ) : aiAvailable ? (
                   <>
                     <Sparkles className="wt:size-[11px]" />
                     {draft.kind === "move" ? t("mlb.movePrefix", { minutes: draft.minutes }) : ""}
                     {t("mlb.aiBackground")}
                   </>
-                )}
+                ) : draft.kind === "move" ? (
+                  t("wt.minutes", { count: draft.minutes })
+                ) : null}
               </small>
             </span>
             {effective != null && <Stepper value={effective} onChange={setKcal} label={t("mlb.kcalLabel")} />}

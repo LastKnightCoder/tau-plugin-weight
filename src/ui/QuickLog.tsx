@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Footprints, SendHorizontal, Sparkles, UtensilsCrossed } from "lucide-react";
 import { Button, IconButton, Spinner, cn, toast } from "@tau/ui";
 import { useI18n } from "@tau/plugins";
-import { aiErrorKey, needsSetup } from "../ai";
+import { aiErrorKey, isAIAvailable, needsSetup } from "../ai";
 import { dateKey, timeKey } from "../data/model";
 import { fromMemory, type Draft } from "../data/parse";
 import { WEIGHT_KEY, useRuntime } from "../runtime";
@@ -36,6 +36,7 @@ export function QuickLog({
   date?: string;
 }) {
   const { data, ai, context, estimates } = useRuntime();
+  const aiAvailable = isAIAvailable(context.ai);
   const { t } = useI18n(messages);
   const client = useQueryClient();
   const foods = useFoods();
@@ -56,7 +57,7 @@ export function QuickLog({
     const base = text.trim() ? fromMemory(text, foods.data ?? {}) : null;
     setDraft(base);
     setKcalText(base?.kcal != null ? String(base.kcal) : "");
-    if (!base || base.kcal != null) return;
+    if (!aiAvailable || !base || base.kcal != null) return;
     const controller = new AbortController();
     requestRef.current = controller;
     const timer = window.setTimeout(() => {
@@ -109,16 +110,16 @@ export function QuickLog({
         text: draft.text,
         kcal: valid ? kcal : 0,
         minutes: draft.kind === "move" ? draft.minutes : 0,
-        estimate: valid ? "ready" : "pending",
+        estimate: valid || !aiAvailable ? "ready" : "pending",
       });
       if (valid && draft.kind === "food" && (draft.source !== "memory" || kcal !== draft.kcal))
         await data.rememberFood(draft.text, kcal);
-      if (!valid) void estimates.enqueue(entry);
+      if (!valid && aiAvailable) void estimates.enqueue(entry);
       if (context.signal.aborted) return;
       const saved = date
         ? t("ql.savedBackfill", { day: dayLabel(t, date), text: draft.text })
         : t("ql.saved", { text: draft.text });
-      toast.success(valid ? saved : `${saved}${t("ql.pendingSuffix")}`);
+      toast.success(valid || !aiAvailable ? saved : `${saved}${t("ql.pendingSuffix")}`);
       setText("");
       await client.invalidateQueries({ queryKey: WEIGHT_KEY });
       inputRef.current?.focus();
