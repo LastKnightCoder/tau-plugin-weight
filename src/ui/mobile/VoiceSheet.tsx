@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { Sparkles, X } from "lucide-react";
-import { cn, toast } from "@tau/ui";
+import { Input, cn, toast } from "@tau/ui";
 import { aiErrorKey, isAIAvailable } from "../../ai";
 import { dateKey, timeKey } from "../../data/model";
 import { splitSpeech, type OrganizedItem } from "../../data/parse";
@@ -119,12 +119,15 @@ export function VoiceSheet({ request, onClose }: { request: VoiceRequest | null;
           <li key={index} className="wt:flex wt:min-h-[52px] wt:items-center wt:gap-2.5">
             <KindIcon kind={item.kind} />
             {editing === index ? (
-              <input
+              <Input
+                data-unstyled
                 autoFocus
                 value={item.text}
                 onChange={e => patch(index, { text: e.target.value.slice(0, 40) })}
                 onBlur={() => setEditing(null)}
-                onKeyDown={e => e.key === "Enter" && setEditing(null)}
+                onKeyDown={e => {
+                  if (e.key === "Enter") setEditing(null);
+                }}
                 className="wt:border-accent wt:min-w-0 wt:flex-1 wt:rounded-[8px] wt:border wt:bg-transparent wt:px-2 wt:py-1 wt:text-[14px] wt:outline-none"
               />
             ) : (

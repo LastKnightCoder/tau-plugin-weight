@@ -14,6 +14,7 @@ vi.mock("../runtime", () => ({
   useRuntime: () => ({ data, context: { signal } }),
 }));
 vi.mock("@tau/ui", () => ({
+  Input: "input",
   Button: ({ children, onClick, disabled }: ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button onClick={onClick} disabled={disabled}>
       {children}

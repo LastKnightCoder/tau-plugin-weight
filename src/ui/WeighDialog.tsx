@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { ChevronDown, ChevronUp, Clock, Sunrise, Sunset } from "lucide-react";
-import { Button, Dialog, DialogBody, cn, toast } from "@tau/ui";
+import { Input, Button, Dialog, DialogBody, cn, toast } from "@tau/ui";
 import { addDays, type WeighSlot } from "../data/model";
 import type { Ledger } from "../data/stats";
 import { WEIGHT_KEY, useRuntime } from "../runtime";
@@ -153,14 +153,15 @@ export function WeighDialog({ state, onClose }: { state: WeighDialogState | null
               ))}
             </div>
             <div className="wt:bg-hover wt:mt-3.5 wt:flex wt:items-baseline wt:gap-2.5 wt:rounded-[14px] wt:px-[18px] wt:py-3.5">
-              <input
+              <Input
+                data-unstyled
                 data-autofocus
                 value={value}
                 inputMode="decimal"
                 onChange={e => setValue(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))}
                 onFocus={e => e.currentTarget.select()}
                 onKeyDown={e => {
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  if (e.key === "Enter") {
                     e.preventDefault();
                     void save();
                   }

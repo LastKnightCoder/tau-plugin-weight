@@ -6,7 +6,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { ArrowUp, History, Mic, Sparkles } from "lucide-react";
-import { cn, toast } from "@tau/ui";
+import { Input, cn, toast } from "@tau/ui";
 import { isAIAvailable } from "../../ai";
 import { classify, fromMemory } from "../../data/parse";
 import { dateKey, foodKey, timeKey } from "../../data/model";
@@ -171,7 +171,8 @@ export function LogBar({
       ) : null}
 
       <div className="wt:bg-surface wt:shadow-float wt:flex wt:min-h-[52px] wt:items-center wt:gap-1.5 wt:rounded-[24px] wt:py-1.5 wt:pr-1.5 wt:pl-4">
-        <input
+        <Input
+          data-unstyled
           ref={inputRef}
           value={text}
           enterKeyHint="send"
@@ -179,7 +180,7 @@ export function LogBar({
           onBlur={() => setFocused(false)}
           onChange={e => setText(e.target.value.slice(0, 60))}
           onKeyDown={e => {
-            if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            if (e.key === "Enter") {
               e.preventDefault();
               void submit();
             }

@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { ChartLine, ChevronLeft, Flame, Scale, Sunrise, UtensilsCrossed } from "lucide-react";
-import { cn, toast } from "@tau/ui";
+import { Input, cn, toast } from "@tau/ui";
 import { ACTIVITY_LEVELS, dateKey, type Sex } from "../../data/model";
 import { dailyBudget, dailyBurn } from "../../data/stats";
 import { WEIGHT_KEY, useRuntime } from "../../runtime";
@@ -261,7 +261,8 @@ function NumberRow({
     <label className="wt:flex wt:min-h-[50px] wt:flex-col wt:justify-center wt:text-[14.5px]">
       <span className="wt:flex wt:items-center wt:gap-2.5">
         <span className="wt:min-w-0 wt:flex-1">{label}</span>
-        <input
+        <Input
+          data-unstyled
           inputMode="decimal"
           value={value}
           placeholder={placeholder}

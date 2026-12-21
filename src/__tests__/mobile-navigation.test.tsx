@@ -11,6 +11,7 @@ import { MobileWeightPage } from "../ui/mobile/MobileWeightPage";
 import { createMemoryStore } from "./memory-store";
 
 vi.mock("@tau/ui", () => ({
+  Input: "input",
   cn: (...names: unknown[]) => names.filter(Boolean).join(" "),
   Loading: () => null,
   usePortalContainer: () => document.body,

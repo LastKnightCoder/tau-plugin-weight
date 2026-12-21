@@ -89,7 +89,7 @@ export function EntryDialog({ entry, today, onClose }: { entry: Entry | null; to
                 data-autofocus
                 value={text}
                 onChange={e => setText(e.target.value.slice(0, 60))}
-                onKeyDown={e => e.key === "Enter" && !e.nativeEvent.isComposing && void save()}
+                onKeyDown={e => e.key === "Enter" && void save()}
               />
             )}
           </FormField>

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@tau/plugins";
 import { ChevronRight, Trash2 } from "lucide-react";
-import { toast } from "@tau/ui";
+import { Input, toast } from "@tau/ui";
 import type { Entry } from "../../data/model";
 import { WEIGHT_KEY, useRuntime } from "../../runtime";
 import { messages } from "../../i18n";
@@ -85,7 +85,8 @@ export function EntrySheet({ entry, today, onClose }: { entry: Entry | null; tod
       <div className="wt:mt-1.5 wt:divide-y wt:divide-line-2">
         <label className={FIELD}>
           <span className="wt:text-ink-3 wt:w-11 wt:shrink-0">{t("es.content")}</span>
-          <input
+          <Input
+            data-unstyled
             value={text}
             onChange={e => setText(e.target.value.slice(0, 60))}
             className="wt:min-w-0 wt:flex-1 wt:bg-transparent wt:font-medium wt:outline-none"

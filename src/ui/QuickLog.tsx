@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Footprints, SendHorizontal, Sparkles, UtensilsCrossed } from "lucide-react";
-import { Button, IconButton, Spinner, cn, toast } from "@tau/ui";
+import { Input, Button, IconButton, Spinner, cn, toast } from "@tau/ui";
 import { useI18n } from "@tau/plugins";
 import { aiErrorKey, isAIAvailable, needsSetup } from "../ai";
 import { dateKey, timeKey } from "../data/model";
@@ -134,13 +134,13 @@ export function QuickLog({
   return (
     <div className="wt:flex wt:flex-col wt:gap-2.5">
       <div className="wt:bg-hover wt:focus-within:bg-surface wt:flex wt:h-10 wt:items-center wt:gap-2 wt:rounded-[12px] wt:pr-1.5 wt:pl-3 wt:transition-[box-shadow,background] wt:duration-150 wt:ease-tau-out wt:focus-within:shadow-[inset_0_0_0_1.5px_var(--tau-accent)]">
-        <input
+        <Input
+          data-unstyled
           ref={inputRef}
           value={text}
           autoFocus={autoFocus}
           onChange={e => setText(e.target.value)}
           onKeyDown={e => {
-            if (e.nativeEvent.isComposing) return;
             if (e.key === "Enter") {
               e.preventDefault();
               void submit();
@@ -192,12 +192,13 @@ export function QuickLog({
             ) : (
               <label className="wt:inline-flex wt:items-baseline wt:gap-1">
                 <span className="wt:text-ink-3">{isMove ? t("ql.burnLabel") : "≈"}</span>
-                <input
+                <Input
+                  data-unstyled
                   value={kcalText}
                   inputMode="numeric"
                   onChange={e => setKcalText(e.target.value.replace(/[^\d]/g, "").slice(0, 4))}
                   onKeyDown={e => {
-                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                    if (e.key === "Enter") {
                       e.preventDefault();
                       void submit();
                     }
